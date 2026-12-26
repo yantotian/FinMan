@@ -32,8 +32,8 @@ jobs:
       - name: Build
         run: pnpm exec vite build
         env:
-          VITE_SUPABASE_URL: https://cgctdenofvpluamhfqjv.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_ym7hxT-vTDVlQkwxrVaVuw_F_ZsUzyI
+          VITE_SUPABASE_URL: https://bfceojbcxsrcpicxqtrg.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_StkA_Zc9s2a_JNUKUt31dQ_dT4Rdfsm
 
       - name: Add SPA fallback
         run: cp dist/index.html dist/404.html
