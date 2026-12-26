@@ -49,7 +49,7 @@ export function formatNumber(value: number | null | undefined, decimals = 2): st
 }
 
 export function formatPercent(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
   const sign = value > 0 ? '+' : '';
   return `${sign}${value.toFixed(2)}%`;
 }
@@ -59,7 +59,7 @@ export function formatSignedCurrency(
   currency: string = DEFAULT_CURRENCY,
 ): string {
   const amount = Number(value ?? 0);
-  const sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
+  const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
   return `${sign}${formatCurrency(Math.abs(amount), currency)}`;
 }
 
@@ -101,9 +101,9 @@ export function shiftMonth(period: string, delta: number): string {
 }
 
 export function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
@@ -125,7 +125,7 @@ export function daysUntil(value: string | null | undefined): number | null {
 
 export function relativeDueLabel(value: string | null | undefined): string {
   const days = daysUntil(value);
-  if (days === null) return '—';
+  if (days === null) return '-';
   if (days === 0) return 'Due today';
   if (days === 1) return 'Due tomorrow';
   if (days > 1) return `Due in ${days} days`;

@@ -477,7 +477,7 @@ export default function BankAccountsPage() {
                       Saving again for the same month replaces that month&apos;s figure.
                     </p>
                     <Button onClick={handleSaveBalances} disabled={savingBalances} className="shrink-0">
-                      {savingBalances ? 'Saving…' : `Save ${formatMonth(period)} balances`}
+                      {savingBalances ? 'Saving...' : `Save ${formatMonth(period)} balances`}
                     </Button>
                   </div>
                 </>
@@ -793,7 +793,7 @@ export default function BankAccountsPage() {
               Cancel
             </Button>
             <Button onClick={handleSaveAccount} disabled={savingAccount}>
-              {savingAccount ? 'Saving…' : editingAccount ? 'Save changes' : 'Add account'}
+              {savingAccount ? 'Saving...' : editingAccount ? 'Save changes' : 'Add account'}
             </Button>
           </DialogFooter>
         </DialogContent>

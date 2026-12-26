@@ -743,7 +743,7 @@ export default function DebtPage() {
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add debt'}
+              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add debt'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -829,7 +829,7 @@ export default function DebtPage() {
               Cancel
             </Button>
             <Button onClick={handleRecordPayment} disabled={savingPayment}>
-              {savingPayment ? 'Recording…' : 'Record payment'}
+              {savingPayment ? 'Recording...' : 'Record payment'}
             </Button>
           </DialogFooter>
         </DialogContent>

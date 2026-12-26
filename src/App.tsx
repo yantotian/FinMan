@@ -14,7 +14,7 @@ const protectedRoutes = routes.filter((route) => !route.public);
 
 const App: React.FC = () => {
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
         <AuthProvider>
           <RouteGuard>

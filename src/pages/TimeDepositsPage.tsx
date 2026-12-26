@@ -528,7 +528,7 @@ export default function TimeDepositsPage() {
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add deposit'}
+              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add deposit'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -172,7 +172,7 @@ export default function LoginPage() {
                 ) : null}
 
                 <Button type="submit" className="h-11 w-full text-sm font-semibold" disabled={submitting}>
-                  {submitting ? 'Signing in…' : 'Sign in'}
+                  {submitting ? 'Signing in...' : 'Sign in'}
                   {submitting ? null : <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />}
                 </Button>
               </form>

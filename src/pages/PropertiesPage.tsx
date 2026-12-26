@@ -508,7 +508,7 @@ export default function PropertiesPage() {
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add property'}
+              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add property'}
             </Button>
           </DialogFooter>
         </DialogContent>

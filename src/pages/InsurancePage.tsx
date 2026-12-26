@@ -732,7 +732,7 @@ export default function InsurancePage() {
               Cancel
             </Button>
             <Button onClick={handleSavePolicy} disabled={savingPolicy}>
-              {savingPolicy ? 'Saving…' : editingPolicy ? 'Save changes' : 'Add policy'}
+              {savingPolicy ? 'Saving...' : editingPolicy ? 'Save changes' : 'Add policy'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -814,7 +814,7 @@ export default function InsurancePage() {
               Cancel
             </Button>
             <Button onClick={handleRecordPayment} disabled={savingPayment}>
-              {savingPayment ? 'Recording…' : 'Record payment'}
+              {savingPayment ? 'Recording...' : 'Record payment'}
             </Button>
           </DialogFooter>
         </DialogContent>

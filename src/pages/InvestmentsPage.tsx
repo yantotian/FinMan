@@ -525,7 +525,7 @@ export default function InvestmentsPage() {
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add holding'}
+              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add holding'}
             </Button>
           </DialogFooter>
         </DialogContent>
