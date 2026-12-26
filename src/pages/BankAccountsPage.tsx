@@ -152,6 +152,8 @@ export default function BankAccountsPage() {
     return map;
   }, [entries]);
 
+  const dialogCurrentEntry = editingAccount ? entriesByAccount.get(editingAccount.id)?.[0] : undefined;
+
   const activeAccounts = useMemo(() => accounts.filter((account) => account.is_active), [accounts]);
 
   // Reset the entry draft whenever the selected month or the account list changes.
@@ -740,6 +742,21 @@ export default function BankAccountsPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-1 rounded-md border border-border px-3 py-2.5">
+              <p className="text-sm font-medium">Current balance</p>
+              {dialogCurrentEntry ? (
+                <>
+                  <p className="text-sm tabular-nums">
+                    {formatCurrency(Number(dialogCurrentEntry.balance), currency)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    as of {formatMonth(dialogCurrentEntry.period)}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">No balance recorded yet</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="account-notes">Notes</Label>
