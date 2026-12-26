@@ -127,7 +127,7 @@ export default function InvestmentsPage() {
   const allocation = useMemo(() => {
     const byType = new Map<string, number>();
     for (const holding of holdings) {
-      byType.set(holding.asset_type, (byType.get(holding.asset_type) ?? 0) + Number(holding.current_value));
+      byType.set(holding.asset_type, (byType.get(holding.asset_type) ?? 0) + Number(holding.current_value) * Number(holding.units));
     }
     return Array.from(byType.entries())
       .map(([type, value]) => ({
@@ -336,7 +336,7 @@ export default function InvestmentsPage() {
                   </TableHeader>
                   <TableBody>
                     {holdings.map((holding) => {
-                      const gain = Number(holding.current_value) - Number(holding.cost_basis);
+                      const gain = Number(holding.current_value) * Number(holding.units) - Number(holding.cost_basis);
                       const gainPercent =
                         Number(holding.cost_basis) > 0
                           ? (gain / Number(holding.cost_basis)) * 100

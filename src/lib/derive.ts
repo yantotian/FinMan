@@ -16,7 +16,10 @@ export interface InvestmentTotals {
 }
 
 export function investmentTotals(investments: Investment[]): InvestmentTotals {
-  const currentValue = investments.reduce((sum, item) => sum + Number(item.current_value), 0);
+  const currentValue = investments.reduce(
+    (sum, item) => sum + Number(item.current_value) * Number(item.units),
+    0,
+  );
   const costBasis = investments.reduce((sum, item) => sum + Number(item.cost_basis), 0);
   const gain = currentValue - costBasis;
   return {
