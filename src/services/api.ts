@@ -97,7 +97,7 @@ export async function deleteInvestment(id: string): Promise<void> {
 /* ------------------------------------------------------------------ */
 
 const ACCOUNT_COLUMNS =
-  'id, owner_id, bank_name, account_name, account_type, is_active, notes, created_at, updated_at';
+  'id, owner_id, bank_name, account_name, account_type, is_active, interest_rate, net_daily_interest, notes, created_at, updated_at';
 
 export async function listBankAccounts(): Promise<BankAccount[]> {
   const { data, error } = await supabase

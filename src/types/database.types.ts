@@ -46,7 +46,9 @@ export type Database = {
           bank_name: string
           created_at: string
           id: string
+          interest_rate: number | null
           is_active: boolean
+          net_daily_interest: number
           notes: string | null
           owner_id: string
           updated_at: string
@@ -58,7 +60,9 @@ export type Database = {
           bank_name: string
           created_at?: string
           id?: string
+          interest_rate?: number | null
           is_active?: boolean
+          net_daily_interest?: number
           notes?: string | null
           owner_id?: string
           updated_at?: string
@@ -69,7 +73,9 @@ export type Database = {
           bank_name?: string
           created_at?: string
           id?: string
+          interest_rate?: number | null
           is_active?: boolean
+          net_daily_interest?: number
           notes?: string | null
           owner_id?: string
           updated_at?: string

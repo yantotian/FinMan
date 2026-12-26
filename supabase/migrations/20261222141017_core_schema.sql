@@ -70,12 +70,17 @@ CREATE TABLE public.bank_accounts (
   account_name text NOT NULL,
   account_type text NOT NULL DEFAULT 'savings',
   is_active boolean NOT NULL DEFAULT true,
+  interest_rate numeric(5,2),
+  net_daily_interest numeric(18,2) NOT NULL DEFAULT 0,
   notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX bank_accounts_owner_idx ON public.bank_accounts (owner_id, created_at DESC);
+
+ALTER TABLE public.bank_accounts ADD COLUMN IF NOT EXISTS interest_rate numeric(5,2);
+ALTER TABLE public.bank_accounts ADD COLUMN IF NOT EXISTS net_daily_interest numeric(18,2) NOT NULL DEFAULT 0;
 
 CREATE TABLE public.bank_balance_entries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

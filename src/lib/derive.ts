@@ -39,6 +39,11 @@ export function latestEntryByAccount(entries: BankBalanceEntry[]): Map<string, B
   return latest;
 }
 
+/** Net daily interest earned on a savings balance after 20% withholding tax, using a 365-day year. */
+export function netDailyInterest(balance: number, annualRatePercent: number): number {
+  return Math.max((balance * (annualRatePercent / 100) / 365) * 0.8, 0);
+}
+
 /** Total cash as of the end of each of the last `months` months. */
 export function cashTrend(
   entries: BankBalanceEntry[],

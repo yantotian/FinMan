@@ -74,7 +74,7 @@ import {
   upsertBalanceEntry,
 } from '@/services/api';
 import type { BankAccount, BankBalanceEntry } from '@/types/types';
-import { cashTrend } from '@/lib/derive';
+import { cashTrend, netDailyInterest } from '@/lib/derive';
 import {
   DEFAULT_CURRENCY,
   formatCurrency,
@@ -92,6 +92,7 @@ interface AccountForm {
   bank_name: string;
   account_name: string;
   account_type: string;
+  interest_rate: string;
   notes: string;
 }
 
@@ -99,6 +100,7 @@ const EMPTY_ACCOUNT_FORM: AccountForm = {
   bank_name: '',
   account_name: '',
   account_type: 'savings',
+  interest_rate: '',
   notes: '',
 };
 
@@ -151,8 +153,6 @@ export default function BankAccountsPage() {
     map.forEach((list) => list.sort((a, b) => b.period.localeCompare(a.period)));
     return map;
   }, [entries]);
-
-  const dialogCurrentEntry = editingAccount ? entriesByAccount.get(editingAccount.id)?.[0] : undefined;
 
   const activeAccounts = useMemo(() => accounts.filter((account) => account.is_active), [accounts]);
 
@@ -213,12 +213,37 @@ export default function BankAccountsPage() {
       );
       toast.success(`Balances saved for ${formatMonthLong(period)}`);
       await load();
+      await recomputeNetDailyInterest();
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
       setSavingBalances(false);
     }
   };
+
+  const recomputeNetDailyInterest = useCallback(async () => {
+    for (const account of accounts) {
+      const isSavings = account.account_type === 'savings';
+      const rate = account.interest_rate == null ? null : Number(account.interest_rate);
+      if (!isSavings || rate == null) {
+        if (account.net_daily_interest != null && account.net_daily_interest !== 0) {
+          await updateBankAccount(account.id, { net_daily_interest: 0 });
+        }
+        continue;
+      }
+      const latest = entriesByAccount.get(account.id)?.[0];
+      if (!latest) {
+        if (account.net_daily_interest != null && account.net_daily_interest !== 0) {
+          await updateBankAccount(account.id, { net_daily_interest: 0 });
+        }
+        continue;
+      }
+      const netDaily = netDailyInterest(Number(latest.balance), rate);
+      if (account.net_daily_interest == null || Math.abs(account.net_daily_interest - netDaily) > 0.005) {
+        await updateBankAccount(account.id, { net_daily_interest: netDaily });
+      }
+    }
+  }, [accounts, entriesByAccount]);
 
   const openCreateAccount = () => {
     setEditingAccount(null);
@@ -233,6 +258,7 @@ export default function BankAccountsPage() {
       bank_name: account.bank_name,
       account_name: account.account_name,
       account_type: account.account_type,
+      interest_rate: String(account.interest_rate ?? ''),
       notes: account.notes ?? '',
     });
     setAccountError(null);
@@ -246,12 +272,25 @@ export default function BankAccountsPage() {
       return;
     }
 
+    const isSavings = accountForm.account_type === 'savings';
+    const interestRateRaw = accountForm.interest_rate.trim();
+    let interestRate: number | null = null;
+    if (interestRateRaw !== '') {
+      interestRate = Number(interestRateRaw);
+      if (!Number.isFinite(interestRate) || interestRate < 0 || interestRate > 100) {
+        setAccountError('Interest rate must be between 0 and 100 percent.');
+        return;
+      }
+    }
+    if (!isSavings) interestRate = null;
+
     setSavingAccount(true);
     try {
       const payload = {
         bank_name: accountForm.bank_name.trim(),
         account_name: accountForm.account_name.trim(),
         account_type: accountForm.account_type,
+        interest_rate: interestRate,
         notes: accountForm.notes.trim() || null,
       };
 
@@ -265,6 +304,7 @@ export default function BankAccountsPage() {
 
       setAccountDialogOpen(false);
       await load();
+      await recomputeNetDailyInterest();
     } catch (error) {
       setAccountError((error as Error).message);
     } finally {
@@ -549,6 +589,17 @@ export default function BankAccountsPage() {
                         </span>
                       ) : null}
                     </p>
+                    {account.account_type === 'savings' && account.interest_rate != null && latest ? (
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-success">
+                        True daily earned:{' '}
+                        {formatCurrency(
+                          account.net_daily_interest != null
+                            ? account.net_daily_interest
+                            : netDailyInterest(Number(latest.balance), Number(account.interest_rate)),
+                          currency,
+                        )}
+                      </p>
+                    ) : null}
                     {!account.is_active ? (
                       <Badge variant="outline" className="mt-3 w-fit">
                         Archived
@@ -743,21 +794,27 @@ export default function BankAccountsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1 rounded-md border border-border px-3 py-2.5">
-              <p className="text-sm font-medium">Current balance</p>
-              {dialogCurrentEntry ? (
-                <>
-                  <p className="text-sm tabular-nums">
-                    {formatCurrency(Number(dialogCurrentEntry.balance), currency)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    as of {formatMonth(dialogCurrentEntry.period)}
-                  </p>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">No balance recorded yet</p>
-              )}
-            </div>
+            {accountForm.account_type === 'savings' ? (
+              <div className="space-y-2">
+                <div className="space-y-1">
+                  <Label htmlFor="account-interest-rate">Current Savings Interest</Label>
+                  <Input
+                    id="account-interest-rate"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={accountForm.interest_rate}
+                    onChange={(event) =>
+                      setAccountForm({ ...accountForm, interest_rate: event.target.value })
+                    }
+                    placeholder="e.g. 4.50"
+                    className="px-3"
+                  />
+                  <p className="text-xs text-muted-foreground">Annual interest rate (%)</p>
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-2">
               <Label htmlFor="account-notes">Notes</Label>
               <Textarea
