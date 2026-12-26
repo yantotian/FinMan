@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -8,8 +9,10 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   ShieldCheck,
   TrendingUp,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,7 +22,14 @@ import { CurrencySelect } from '@/components/common/CurrencySelect';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 
-export const NAV_ITEMS = [
+interface NavItem {
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+}
+
+export const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/investments', label: 'Investments', icon: TrendingUp },
   { path: '/bank-accounts', label: 'Bank Accounts', icon: Landmark },
@@ -27,6 +37,8 @@ export const NAV_ITEMS = [
   { path: '/properties', label: 'Properties', icon: Building2 },
   { path: '/debts', label: 'Debts', icon: CreditCard },
   { path: '/insurance', label: 'Insurance', icon: ShieldCheck },
+  { path: '/settings', label: 'Settings', icon: Settings },
+  { path: '/users', label: 'User Management', icon: Users, adminOnly: true },
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -60,7 +72,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="sig-masthead-rule mx-5" aria-hidden="true" />
 
       <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Main navigation">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => !item.adminOnly || profile?.role === 'admin').map((item) => {
           const active = location.pathname === item.path;
           return (
             <Link

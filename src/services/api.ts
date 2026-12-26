@@ -52,6 +52,15 @@ export async function updateProfile(userId: string, patch: ProfileUpdate): Promi
   if (error) throw new Error(error.message);
 }
 
+export async function listProfiles(): Promise<Profile[]> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, email, phone, role, display_name, currency, created_at')
+    .order('created_at', { ascending: true })
+    .limit(PAGE_SIZE);
+  return unwrap(data, error);
+}
+
 /* ------------------------------------------------------------------ */
 /* Investments                                                         */
 /* ------------------------------------------------------------------ */

@@ -7,6 +7,8 @@ import TimeDepositsPage from './pages/TimeDepositsPage';
 import PropertiesPage from './pages/PropertiesPage';
 import DebtPage from './pages/DebtPage';
 import InsurancePage from './pages/InsurancePage';
+import SettingsPage from './pages/SettingsPage';
+import UserManagementPage from './pages/UserManagementPage';
 
 export interface RouteConfig {
   name: string;
@@ -15,6 +17,8 @@ export interface RouteConfig {
   visible?: boolean;
   /** Accessible without login. Routes without this flag require authentication. */
   public?: boolean;
+  /** Requires the authenticated profile to have the admin role. */
+  adminOnly?: boolean;
 }
 
 export const routes: RouteConfig[] = [
@@ -58,5 +62,16 @@ export const routes: RouteConfig[] = [
     name: 'Insurance',
     path: '/insurance',
     element: <InsurancePage />,
+  },
+  {
+    name: 'Settings',
+    path: '/settings',
+    element: <SettingsPage />,
+  },
+  {
+    name: 'User Management',
+    path: '/users',
+    element: <UserManagementPage />,
+    adminOnly: true,
   },
 ];
