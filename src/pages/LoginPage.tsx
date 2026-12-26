@@ -4,6 +4,7 @@ import { ArrowRight, Landmark, Lock, ShieldCheck, TrendingUp, User, Wallet } fro
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageMeta from '@/components/common/PageMeta';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,12 +16,14 @@ const MODULES = [
 ];
 
 export default function LoginPage() {
-  const { user, loading, signInWithUsername } = useAuth();
+  const { user, loading, signInWithUsername, signUpWithUsername } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,13 +39,26 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
 
-    if (!username.trim() || !password) {
-      setError('Enter both your username and password.');
-      return;
+    if (mode === 'register') {
+      if (!username.trim() || !password || !confirmPassword) {
+        setError('Enter your username and password.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+    } else {
+      if (!username.trim() || !password) {
+        setError('Enter both your username and password.');
+        return;
+      }
     }
 
     setSubmitting(true);
-    const { error: signInError } = await signInWithUsername(username, password);
+    const { error: signInError } = mode === 'signin'
+      ? await signInWithUsername(username, password)
+      : await signUpWithUsername(username, password);
     setSubmitting(false);
 
     if (signInError) {
@@ -114,6 +130,12 @@ export default function LoginPage() {
 
           <div className="flex flex-1 items-center justify-center px-6 pb-16 md:px-10">
             <div className="w-full max-w-sm">
+              <Tabs value={mode} onValueChange={(value) => setMode(value as 'signin' | 'register')}>
+                <TabsList>
+                  <TabsTrigger value="signin">Sign in</TabsTrigger>
+                  <TabsTrigger value="register">Register</TabsTrigger>
+                </TabsList>
+                <TabsContent value="signin">
               <p className="ed-meta">Sign in</p>
               <h2 className="mt-3 text-3xl text-balance">Welcome back</h2>
               <p className="mt-2 text-sm text-muted-foreground text-pretty">
@@ -176,10 +198,95 @@ export default function LoginPage() {
                   {submitting ? null : <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />}
                 </Button>
               </form>
+                </TabsContent>
+                <TabsContent value="register">
+                  <p className="ed-meta">Register</p>
+                  <h2 className="mt-3 text-3xl text-balance">Create an account</h2>
+                  <p className="mt-2 text-sm text-muted-foreground text-pretty">
+                    Set up a new owner account for this ledger.
+                  </p>
+
+                  <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+                    <div className="space-y-2">
+                      <Label htmlFor="username">Username</Label>
+                      <div className="relative">
+                        <User
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <Input
+                          id="username"
+                          name="username"
+                          autoComplete="username"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          placeholder="adminowner"
+                          className="h-11 pl-9 text-base"
+                          value={username}
+                          onChange={(event) => setUsername(event.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Password</Label>
+                      <div className="relative">
+                        <Lock
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <Input
+                          id="password"
+                          name="password"
+                          type="password"
+                          autoComplete="new-password"
+                          placeholder="••••••••"
+                          className="h-11 pl-9 text-base"
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="confirmPassword">Confirm password</Label>
+                      <div className="relative">
+                        <Lock
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <Input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type="password"
+                          autoComplete="new-password"
+                          placeholder="••••••••"
+                          className="h-11 pl-9 text-base"
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    {error ? (
+                      <p
+                        role="alert"
+                        className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                      >
+                        {error}
+                      </p>
+                    ) : null}
+
+                    <Button type="submit" className="h-11 w-full text-sm font-semibold" disabled={submitting}>
+                      {submitting ? 'Signing up...' : 'Create account'}
+                      {submitting ? null : <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />}
+                    </Button>
+                  </form>
+                </TabsContent>
+              </Tabs>
 
               <p className="mt-8 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-                This ledger belongs to a single owner. There is no self-registration — accounts are
-                provisioned directly, so no one else can create access.
+                Sign in with existing credentials or register a new owner account.
               </p>
             </div>
           </div>
