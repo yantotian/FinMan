@@ -1,0 +1,192 @@
+{
+  "mode": "live",
+  "project_dir": "/workspace/app-gn62xczewc8x",
+  "schemas": [
+    "public"
+  ],
+  "frontend_dirs": [
+    "src"
+  ],
+  "limitations": [
+    "Checks the deployed database after push, not pending migration files.",
+    "Policy cycles are structural risks for the listed roles, not proof of a runtime 42P17.",
+    "Function bodies, view expansion and dynamic SQL are not traversed by the custom cycle check.",
+    "PostgREST embed checks scan literal frontend query chains and the deployed catalog; dynamic selects and pending migrations are not covered.",
+    "Static checks do not replace feature and permission tests with real user sessions."
+  ],
+  "native": {
+    "status": "passed",
+    "returncode": 0,
+    "findings": []
+  },
+  "custom": {
+    "status": "findings",
+    "findings": [
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.profiles",
+        "policy": "Admins have full access to profiles",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.investments",
+        "policy": "investments_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.bank_accounts",
+        "policy": "bank_accounts_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.bank_balance_entries",
+        "policy": "bank_balance_entries_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.insurance_policies",
+        "policy": "insurance_policies_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.insurance_payments",
+        "policy": "insurance_payments_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.debts",
+        "policy": "debts_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.debt_payments",
+        "policy": "debt_payments_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.time_deposits",
+        "policy": "time_deposits_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      },
+      {
+        "code": "INDIRECT_POLICY_REVIEW",
+        "severity": "warning",
+        "message": "Dependency needs manual review outside the direct-table cycle check",
+        "table": "public.properties",
+        "policy": "properties_admin_all",
+        "outside_relation_ids": [],
+        "views": [],
+        "functions": [
+          "public.get_user_role(uid uuid)"
+        ],
+        "subquery_without_relation_ids": false
+      }
+    ],
+    "counts": {
+      "relations": 11,
+      "policies": 84,
+      "functions": 7
+    }
+  },
+  "postgrest_embed": {
+    "status": "passed",
+    "findings": [],
+    "scanned": {
+      "files": 90,
+      "files_with_queries": 6,
+      "chains": 32,
+      "embeds": 0,
+      "skipped_dynamic": 0,
+      "skipped_unused_scaffold_auth": [],
+      "scan_ms": 22.36
+    },
+    "checked": {
+      "columns_checked": 100,
+      "embeds_checked": 0,
+      "hints_checked": 0,
+      "relations_checked": 0,
+      "code_files": 89,
+      "types_file": "src/types/database.types.ts"
+    },
+    "limitations": [
+      "Static scan of literal `.from('table').select('...')` chains and write-only insert/update/upsert/delete chains; dynamic table names, variable-held select strings and template literals with substitutions are skipped and counted.",
+      "Frontend column checks cover plain select items; computed aliases, casts and JSON paths are not verified.",
+      "The catalog reflects the deployed database, not pending migrations.",
+      "A passing report does not replace real-session query and RLS testing."
+    ]
+  },
+  "exit_code": 0,
+  "generated_at": "2026-12-26T02:26:15.360035+00:00",
+  "report_file": "/workspace/app-gn62xczewc8x/tasks/verification/db-lint.json"
+}
